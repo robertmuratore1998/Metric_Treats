@@ -1,0 +1,1260 @@
+<!DOCTYPE html><html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Metric Treats! Memorize Metrics used in Dosage Calculations for Healthcare!</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+        #bg-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+        .main-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #00d2d3;
+            margin-bottom: 2px;
+            text-align: center;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            z-index: 5;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            width: 980px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            z-index: 5;
+        }
+        .layout-wrapper {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            position: relative;
+            z-index: 5;
+        }
+        #game-container {
+            width: 450px;
+            height: 480px;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        #fx-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 20;
+        }
+        #syringe-sidebar {
+            width: 220px;
+            height: 480px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        #syringe-sidebar h3 {
+            font-size: 0.82rem;
+            color: #00d2d3;
+            text-align: center;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 4px;
+            width: 100%;
+        }
+        .syringe-visual-box {
+            flex-grow: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .syringe-body-wrapper {
+            position: relative;
+            width: 60px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 3px solid rgba(255, 255, 255, 0.4);
+            border-radius: 6px;
+            overflow: hidden;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
+            margin-left: 20px;
+        }
+        .syringe-needle {
+            position: absolute;
+            top: -15px;
+            left: 26px;
+            width: 4px;
+            height: 15px;
+            background: #a4b0be;
+            border-radius: 2px;
+        }
+        .syringe-fluid {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: #00d2d3;
+            transition: height 0.5s ease, background 0.5s ease;
+            opacity: 0.85;
+        }
+        .syringe-scale-labels {
+            position: absolute;
+            top: 0;
+            left: -26px;
+            width: 24px;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 0;
+            pointer-events: none;
+            text-align: right;
+            font-size: 0.6rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: bold;
+        }
+        .syringe-ticks {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 8px 4px;
+            pointer-events: none;
+        }
+        .tick {
+            width: 10px;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.6);
+        }
+        .syringe-caption {
+            font-size: 0.72rem;
+            text-align: center;
+            margin-top: 8px;
+            color: #feca57;
+            font-weight: bold;
+            min-height: 28px;
+        }
+        #abbrev-sidebar {
+            width: 255px;
+            height: 480px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        #abbrev-sidebar h3 {
+            font-size: 0.85rem;
+            color: #feca57;
+            text-align: center;
+            margin-bottom: 6px;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 4px;
+        }
+        .abbrev-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            font-size: 0.72rem;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding-right: 2px;
+        }
+        .abbrev-item {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 4px 6px;
+            border-radius: 6px;
+            line-height: 1.2;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .abbrev-item strong {
+            color: #00d2d3;
+        }
+        .abbrev-item.active-ref {
+            background: rgba(0, 210, 211, 0.4);
+            border: 1px solid #00d2d3;
+            transform: scale(1.02);
+        }
+        .ball {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            position: absolute;
+            top: 0px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.7rem;
+            text-align: center;
+            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.4), 0 5px 10px rgba(0,0,0,0.3);
+            user-select: none;
+            cursor: grab;
+            z-index: 5;
+            padding: 4px;
+        }
+        .ball:active {
+            cursor: grabbing;
+        }
+        #buckets-row {
+            position: absolute;
+            bottom: 10px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 8px;
+        }
+        .bucket {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px dashed rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            width: 30%;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 4px;
+            position: relative;
+            transition: background 0.2s, border-color 0.2s;
+        }
+        .bucket.highlight {
+            border-color: #00d2d3;
+            background: rgba(0, 210, 211, 0.3);
+        }
+        .bucket.wrong-highlight {
+            border-color: #ee5253;
+            background: rgba(238, 82, 83, 0.3);
+        }
+        .hint-badge {
+            position: absolute;
+            top: -22px;
+            background: #feca57;
+            color: #1e3c72;
+            padding: 2px 5px;
+            font-size: 0.6rem;
+            font-weight: bold;
+            border-radius: 6px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+            animation: bounceHint 0.6s infinite alternate ease-in-out;
+            z-index: 6;
+            pointer-events: none;
+        }
+        @keyframes bounceHint {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-4px); }
+        }
+        #controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 980px;
+            margin-top: 6px;
+            z-index: 5;
+        }
+        #keypad {
+            display: flex;
+            gap: 6px;
+        }
+        .key-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            color: white;
+            padding: 5px 8px;
+            border-radius: 8px;
+            font-size: 0.72rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .key-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+        }
+        .menu-audio-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .menu-btn-bar {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .menu-btn-bar:hover {
+            transform: scale(1.05);
+        }
+        .pause-btn-bar {
+            background: #feca57;
+            color: #1e3c72;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .pause-btn-bar:hover {
+            transform: scale(1.05);
+        }
+        .audio-toggle {
+            background: #feca57;
+            color: #1e3c72;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .audio-toggle:hover {
+            transform: scale(1.05);
+        }
+        .tts-toggle {
+            background: #ff9ff3;
+            color: #1e3c72;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: transform 0.2s;
+        }
+        .tts-toggle:hover {
+            transform: scale(1.05);
+        }
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(15, 23, 42, 0.92);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 20px;
+            z-index: 25;
+            overflow-y: auto;
+        }
+        .screen h1 {
+            margin-bottom: 8px;
+            color: #00d2d3;
+            font-size: 1.2rem;
+        }
+        .screen p {
+            margin-bottom: 10px;
+            font-size: 0.78rem;
+            line-height: 1.3;
+        }
+        .btn-group {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .btn {
+            background: #00d2d3;
+            color: #1e3c72;
+            border: none;
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,210,211,0.4);
+            transition: transform 0.2s;
+        }
+        .btn:hover {
+            transform: scale(1.05);
+        }
+        .btn-secondary { background: #feca57; }
+        .btn-accent { background: #ff9ff3; }
+        .hidden { display: none !important; }
+        #phase-banner {
+            font-size: 0.78rem;
+            color: #feca57;
+            font-weight: bold;
+            margin-bottom: 3px;
+            min-height: 16px;
+            text-align: center;
+            width: 980px;
+            z-index: 5;
+        }
+        .review-box {
+            width: 100%;
+            max-width: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 10px;
+            max-height: 140px;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 0.72rem;
+        }
+        .review-item {
+            margin-bottom: 4px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 2px;
+        }
+        .review-item span {
+            color: #ff6b6b;
+            font-weight: bold;
+        }
+    </style></head><body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <div class="main-title">Metric Treats! Memorize Metrics used in Dosage Calculations for Healthcare!</div>
+
+    <div class="header">
+        <div>Score: <span id="score">0</span></div>
+        <div>Round: <span id="round">1</span></div>
+        <div id="lives-label">Lives: <span id="lives">3</span></div>
+        <div>High Score: <span id="highscore">0</span></div>
+    </div>
+
+    <div id="phase-banner">Ready</div>
+
+    <div class="layout-wrapper">
+        <!-- Syringe Visualizer Sidebar -->
+        <div id="syringe-sidebar">
+            <h3>💉 Syringe Scale Visualizer</h3>
+            <div class="syringe-visual-box">
+                <div class="syringe-body-wrapper">
+                    <div class="syringe-needle"></div>
+                    <div id="syringe-fluid" class="syringe-fluid" style="height: 50%;"></div>
+                    <div class="syringe-scale-labels">
+                        <span>10 mL</span>
+                        <span>8 mL</span>
+                        <span>6 mL</span>
+                        <span>4 mL</span>
+                        <span>2 mL</span>
+                        <span>0 mL</span>
+                    </div>
+                    <div class="syringe-ticks">
+                        <div class="tick"></div><div class="tick"></div><div class="tick"></div>
+                        <div class="tick"></div><div class="tick"></div><div class="tick"></div>
+                    </div>
+                </div>
+                <div id="syringe-caption" class="syringe-caption">Drop a metric to scale the volume!</div>
+            </div>
+        </div>
+
+        <!-- Game Container -->
+        <div id="game-container">
+            <canvas id="fx-canvas" width="450" height="480"></canvas>
+
+            <!-- Start Screen / Main Menu -->
+            <div id="start-screen" class="screen">
+                <h1>Metric Treats! 💊</h1>
+                <p>Master your nursing conversions! Choose your mode, view missed conversions, or customize your background theme.</p>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="startTutorial()">Tutorial</button>
+                    <button class="btn btn-accent" onclick="startHintGame()">Hint Mode</button>
+                    <button class="btn" onclick="startPlayGame()">Normal</button>
+                    <button class="btn" style="background:#ff6b6b; color:#fff;" onclick="startQuizMode()">Quiz Mode (90%+)</button>
+                    <button class="btn" style="background:#48dbfb; color:#1e3c72;" onclick="openReviewSection()">📊 Review Section</button>
+                    <button class="btn" style="background:#9b59b6; color:#fff;" onclick="openBgSelector()">🎨 Change Background</button>
+                </div>
+            </div>
+
+            <!-- Pause Screen Tab -->
+            <div id="pause-screen" class="screen hidden">
+                <h1>Game Paused ⏸️</h1>
+                <p>Take a breather! Resume whenever you are ready to continue your shift.</p>
+                <div class="btn-group">
+                    <button class="btn" onclick="resumeGame()">Resume Game</button>
+                    <button class="btn btn-secondary" onclick="returnToMenu()">Main Menu</button>
+                </div>
+            </div>
+
+            <!-- Background Selector Screen Tab -->
+            <div id="bg-selector-screen" class="screen hidden">
+                <h1>Choose Background Theme 🎨</h1>
+                <p>Select your preferred dynamic background theme:</p>
+                <div class="btn-group" style="flex-direction: column; gap: 8px; width: 100%; max-width: 250px; margin: 0 auto;">
+                    <button class="btn" style="background: #a800ff; color: #fff;" onclick="setBgTheme('magentaWave')">💜 Magenta Wireframe Wave</button>
+                    <button class="btn" style="background: #00d2d3; color: #1e3c72;" onclick="setBgTheme('cyberBlue')">💙 Cyber Blue Grid</button>
+                    <button class="btn" style="background: #ff6b6b; color: #fff;" onclick="setBgTheme('sunsetGlow')">🧡 Sunset Synthwave</button>
+                    <button class="btn btn-secondary" onclick="returnToMenu()">Back to Menu</button>
+                </div>
+            </div>
+
+            <!-- Review Section Screen Tab -->
+            <div id="review-section-screen" class="screen hidden">
+                <h1>Missed Conversions Review 📋</h1>
+                <p>Track which conversion equivalents you missed and how many times you missed each one across your sessions:</p>
+                <div id="persistent-review-list" class="review-box" style="max-height: 220px; width: 100%; max-width: 400px;">
+                    <p style="color: #aaa; text-align: center;">No missed conversions recorded yet. Play a game session!</p>
+                </div>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="returnToMenu()">Main Menu</button>
+                    <button class="btn" onclick="clearReviewHistory()" style="background:#ee5253; color:#fff;">Clear History</button>
+                </div>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameover-screen" class="screen hidden">
+                <h1 id="gameover-title">Shift Ended! 📋</h1>
+                <p>Final Score: <span id="final-score">0</span></p>
+                <div id="review-container" class="hidden">
+                    <p style="color: #feca57; font-weight: bold; margin-bottom: 4px;">Review Session Missed Conversions:</p>
+                    <div id="review-list" class="review-box"></div>
+                </div>
+                <p id="feedback-msg">Great job practicing your clinical metric conversions!</p>
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="returnToMenu()">Main Menu</button>
+                    <button class="btn" onclick="restartCurrentMode()">Play Again</button>
+                </div>
+            </div>
+
+            <!-- Dynamic Game Ball -->
+            <div id="ball" class="ball hidden"></div>
+
+            <!-- Target Buckets -->
+            <div id="buckets-row">
+                <div id="bucket-0" class="bucket">Target 1</div>
+                <div id="bucket-1" class="bucket">Target 2</div>
+                <div id="bucket-2" class="bucket">Target 3</div>
+            </div>
+        </div>
+
+        <!-- Sidebar Abbreviations Chart -->
+        <div id="abbrev-sidebar">
+            <h3>📖 Metric Reference</h3>
+            <div class="abbrev-list">
+                <div class="abbrev-item" id="ref-mcg"><strong>mcg:</strong> Microgram (1,000 mcg = 1 mg)</div>
+                <div class="abbrev-item" id="ref-mg"><strong>mg:</strong> Milligram (1,000 mg = 1 g)</div>
+                <div class="abbrev-item" id="ref-g"><strong>g:</strong> Gram (1,000 g = 1 kg)</div>
+                <div class="abbrev-item" id="ref-kg"><strong>kg:</strong> Kilogram (2.2 lbs = 1 kg)</div>
+                <div class="abbrev-item" id="ref-ml"><strong>mL:</strong> Milliliter (1,000 mL = 1 L)</div>
+                <div class="abbrev-item" id="ref-l"><strong>L:</strong> Liter</div>
+                <div class="abbrev-item" id="ref-cc"><strong>cc:</strong> Cubic centimeter (1 mL = 1 cc)</div>
+                <div class="abbrev-item" id="ref-tsp"><strong>tsp:</strong> Teaspoon (1 tsp = 5 mL)</div>
+                <div class="abbrev-item" id="ref-tbsp"><strong>Tbsp:</strong> Tablespoon (3 tsp = 1 Tbsp)</div>
+                <div class="abbrev-item" id="ref-oz"><strong>oz:</strong> Ounce (30 mL = 1 oz)</div>
+                <div class="abbrev-item" id="ref-lbs"><strong>lbs:</strong> Pounds</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- On-screen Controls & Audio Toggle Bar -->
+    <div id="controls-bar">
+        <div id="keypad">
+            <button class="key-btn" onclick="returnToMenu()">🏠 Menu</button>
+            <button class="key-btn" onclick="moveBallLane(-1)">◀ Left</button>
+            <button class="key-btn" onclick="dropBallNow()">⬇ Drop</button>
+            <button class="key-btn" onclick="moveBallLane(1)">Right ▶</button>
+        </div>
+        <div class="menu-audio-group">
+            <button class="pause-btn-bar" onclick="togglePauseGame()">⏸️ Pause</button>
+            <button class="menu-btn-bar" onclick="returnToMenu()">Main Menu</button>
+            <button id="tts-btn" class="tts-toggle" onclick="toggleTTS()">🤖 Voice: ON</button>
+            <button id="audio-btn" class="audio-toggle" onclick="toggleAudio()">🔊 Music: OFF</button>
+        </div>
+    </div>
+
+    <script>
+    let musicPlaying = false;
+    let audioCtx = null;
+    let musicInterval = null;
+
+    function toggleAudio() {
+        const audioBtn = document.getElementById("audio-btn");
+        if (!musicPlaying) {
+            startCustomSong();
+            musicPlaying = true;
+            audioBtn.textContent = "🔊 Music: ON";
+            audioBtn.style.background = "#00d2d3";
+            audioBtn.style.color = "#1e3c72";
+        } else {
+            stopCustomSong();
+            musicPlaying = false;
+            audioBtn.textContent = "🔊 Music: OFF";
+            audioBtn.style.background = "#feca57";
+            audioBtn.style.color = "#1e3c72";
+        }
+    }
+
+    function startCustomSong() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+        }
+        
+        const melodyNotes = [
+            220.00, 246.94, 261.63, 293.66, 329.63, 349.23, 392.00, 440.00,
+            392.00, 349.23, 329.63, 293.66, 261.63, 246.94, 220.00, 196.00,
+            261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63, 196.00
+        ];
+        let noteIndex = 0;
+
+        musicInterval = setInterval(() => {
+            if (!musicPlaying) return;
+            try {
+                let osc = audioCtx.createOscillator();
+                let gainNode = audioCtx.createGain();
+                
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(melodyNotes[noteIndex % melodyNotes.length], audioCtx.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.06, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+                
+                osc.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+                noteIndex++;
+            } catch (err) {
+                console.log(err);
+            }
+        }, 180);
+    }
+
+    function stopCustomSong() {
+        if (musicInterval) {
+            clearInterval(musicInterval);
+            musicInterval = null;
+        }
+    }
+
+    // Text-to-Speech Voice System
+    let ttsEnabled = true;
+    let speechSynth = window.speechSynthesis;
+
+    function toggleTTS() {
+        ttsEnabled = !ttsEnabled;
+        const ttsBtn = document.getElementById("tts-btn");
+        if (ttsEnabled) {
+            ttsBtn.textContent = "🤖 Voice: ON";
+            ttsBtn.style.background = "#ff9ff3";
+            ttsBtn.style.color = "#1e3c72";
+        } else {
+            ttsBtn.textContent = "🤖 Voice: OFF";
+            ttsBtn.style.background = "#576574";
+            ttsBtn.style.color = "#fff";
+            if (speechSynth) speechSynth.cancel();
+        }
+    }
+
+    function getSpokenForm(ballText) {
+        let map = {
+            "1 mg": "1 milligram",
+            "1 kg": "1 kilogram",
+            "1 g": "1 gram",
+            "1 kg (lbs equiv)": "1 kilogram",
+            "1 oz": "1 ounce",
+            "1 cc": "1 cubic centimeter",
+            "1 tsp": "1 teaspoon",
+            "1 L": "1 liter",
+            "1 Tbsp": "1 tablespoon",
+            "2 Tbsp": "2 tablespoons"
+        };
+        return map[ballText] || ballText;
+    }
+
+    function getSpokenAnswer(targetVal) {
+        let map = {
+            "1,000 mcg": "1,000 micrograms",
+            "1,000 mg": "1,000 milligrams",
+            "2.2 lbs": "2.2 pounds",
+            "1,000 mL": "1,000 milliliters",
+            "1 mL": "1 milliliter",
+            "5 mL": "5 milliliters",
+            "15 mL": "15 milliliters",
+            "30 mL": "30 milliliters"
+        };
+        return map[targetVal] || targetVal;
+    }
+
+    function speakFallingVoice(text) {
+        if (!ttsEnabled || !speechSynth) return;
+        speechSynth.cancel();
+
+        let spoken = getSpokenForm(text);
+        let utterance = new SpeechSynthesisUtterance(spoken);
+        utterance.rate = 1.0;
+        utterance.pitch = 1.3;
+        utterance.volume = 0.9;
+
+        let voices = speechSynth.getVoices();
+        let femaleVoice = voices.find(v => (v.name.includes("Female") || v.name.includes("Google US English") || v.name.includes("Samantha") || v.name.includes("Victoria") || v.name.includes("Karen")) && v.lang.startsWith("en"));
+        if (femaleVoice) utterance.voice = femaleVoice;
+
+        speechSynth.speak(utterance);
+    }
+
+    function speakCorrectVoice(ballText, targetVal, onEndCallback) {
+        if (!ttsEnabled || !speechSynth) {
+            if (onEndCallback) onEndCallback();
+            return;
+        }
+        speechSynth.cancel();
+
+        let spokenBall = getSpokenForm(ballText);
+        let spokenTarget = getSpokenAnswer(targetVal);
+        let statement = `${spokenBall} equals ${spokenTarget}`;
+        let utterance = new SpeechSynthesisUtterance(statement);
+        utterance.rate = 0.95;
+        utterance.pitch = 0.7;
+        utterance.volume = 1.0;
+
+        let voices = speechSynth.getVoices();
+        let maleVoice = voices.find(v => (v.name.includes("Male") || v.name.includes("David") || v.name.includes("Alex") || v.name.includes("Microsoft Zira") || v.name.includes("George") || v.name.includes("Oliver")) && v.lang.startsWith("en"));
+        if (!maleVoice) {
+            maleVoice = voices.find(v => v.lang.startsWith("en") && !v.name.includes("Female") && !v.name.includes("Google US English"));
+        }
+        if (maleVoice) utterance.voice = maleVoice;
+
+        utterance.onend = () => {
+            if (onEndCallback) onEndCallback();
+        };
+
+        speechSynth.speak(utterance);
+    }
+
+    if (speechSynth && speechSynth.onvoiceschanged !== undefined) {
+        speechSynth.onvoiceschanged = () => { speechSynth.getVoices(); };
+    }
+
+    // Background Wireframe Wave Animation System
+    const bgCanvas = document.getElementById("bg-canvas");
+    const bgCtx = bgCanvas.getContext("2d");
+    let currentTheme = localStorage.getItem("metric_treats_theme") || "magentaWave";
+    let bgTime = 0;
+
+    function resizeBgCanvas() {
+        bgCanvas.width = window.innerWidth;
+        bgCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeBgCanvas);
+    resizeBgCanvas();
+
+    function setBgTheme(themeName) {
+        currentTheme = themeName;
+        localStorage.setItem("metric_treats_theme", themeName);
+        returnToMenu();
+    }
+
+    function openBgSelector() {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("bg-selector-screen").classList.remove("hidden");
+    }
+
+    function updateBackground() {
+        bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
+        bgTime += 0.02;
+
+        if (currentTheme === "magentaWave") {
+            let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+            grad.addColorStop(0, "#4a0e4e");
+            grad.addColorStop(0.5, "#6a0dad");
+            grad.addColorStop(1, "#2b0930");
+            bgCtx.fillStyle = grad;
+            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            bgCtx.lineWidth = 1.5;
+            let rows = 12;
+            let cols = 20;
+            let stepY = bgCanvas.height / rows;
+            let stepX = bgCanvas.width / cols;
+
+            for (let r = 0; r <= rows; r++) {
+                bgCtx.beginPath();
+                bgCtx.strokeStyle = `rgba(255, 105, 180, ${0.25 + 0.15 * Math.sin(bgTime + r)})`;
+                for (let c = 0; c <= cols; c++) {
+                    let x = c * stepX;
+                    let y = r * stepY + Math.sin(bgTime + c * 0.4 + r * 0.3) * 15;
+                    if (c === 0) bgCtx.moveTo(x, y);
+                    else bgCtx.lineTo(x, y);
+                }
+                bgCtx.stroke();
+            }
+
+            for (let c = 0; c <= cols; c++) {
+                bgCtx.beginPath();
+                bgCtx.strokeStyle = `rgba(255, 105, 180, 0.15)`;
+                for (let r = 0; r <= rows; r++) {
+                    let x = c * stepX;
+                    let y = r * stepY + Math.sin(bgTime + c * 0.4 + r * 0.3) * 15;
+                    if (r === 0) bgCtx.moveTo(x, y);
+                    else bgCtx.lineTo(x, y);
+                }
+                bgCtx.stroke();
+            }
+
+            bgCtx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            for (let i = 0; i < 25; i++) {
+                let px = (Math.sin(i * 99 + bgTime * 0.5) * 0.5 + 0.5) * bgCanvas.width;
+                let py = (Math.cos(i * 33 + bgTime * 0.3) * 0.5 + 0.5) * bgCanvas.height;
+                bgCtx.beginPath();
+                bgCtx.arc(px, py, 1.5, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+
+        } else if (currentTheme === "cyberBlue") {
+            let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+            grad.addColorStop(0, "#0f2027");
+            grad.addColorStop(0.5, "#203a43");
+            grad.addColorStop(1, "#2c5364");
+            bgCtx.fillStyle = grad;
+            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            bgCtx.strokeStyle = "rgba(0, 210, 211, 0.2)";
+            bgCtx.lineWidth = 1;
+            let gridSize = 40;
+            let offset = (bgTime * 20) % gridSize;
+            for (let x = offset; x < bgCanvas.width; x += gridSize) {
+                bgCtx.beginPath();
+                bgCtx.moveTo(x, 0);
+                bgCtx.lineTo(x, bgCanvas.height);
+                bgCtx.stroke();
+            }
+            for (let y = offset; y < bgCanvas.height; y += gridSize) {
+                bgCtx.beginPath();
+                bgCtx.moveTo(0, y);
+                bgCtx.lineTo(bgCanvas.width, y);
+                bgCtx.stroke();
+            }
+
+        } else if (currentTheme === "sunsetGlow") {
+            let grad = bgCtx.createLinearGradient(0, 0, 0, bgCanvas.height);
+            grad.addColorStop(0, "#2c3e50");
+            grad.addColorStop(0.5, "#fd746c");
+            grad.addColorStop(1, "#ff9068");
+            bgCtx.fillStyle = grad;
+            bgCtx.fillRect(0, 0, bgCanvas.width, bgCanvas.height);
+
+            bgCtx.fillStyle = "rgba(254, 202, 87, 0.3)";
+            for (let i = 0; i < 30; i++) {
+                let px = (Math.sin(i * 50 + bgTime * 0.3) * 0.5 + 0.5) * bgCanvas.width;
+                let py = (Math.cos(i * 77 + bgTime * 0.2) * 0.5 + 0.5) * bgCanvas.height;
+                bgCtx.beginPath();
+                bgCtx.arc(px, py, 2, 0, Math.PI * 2);
+                bgCtx.fill();
+            }
+        }
+    }
+
+    // Core Game State Variables
+    let score = 0;
+    let highscore = parseInt(localStorage.getItem("metric_treats_highscore")) || 0;
+    let round = 1;
+    let lives = 3;
+    let gameMode = 'normal'; // 'normal', 'hint', 'quiz', 'tutorial'
+    let gameActive = false;
+    let isPaused = false;
+
+    document.getElementById("highscore").textContent = highscore;
+
+    // Conversion Data Bank
+    const conversions = [
+        { unit: "1 mg", value: "1,000 mcg", ml: 1, refKey: "ref-mg" },
+        { unit: "1 g", value: "1,000 mg", ml: 3, refKey: "ref-g" },
+        { unit: "1 kg", value: "2.2 lbs", ml: 5, refKey: "ref-kg" },
+        { unit: "1 L", value: "1,000 mL", ml: 8, refKey: "ref-l" },
+        { unit: "1 cc", value: "1 mL", ml: 2, refKey: "ref-cc" },
+        { unit: "1 tsp", value: "5 mL", ml: 4, refKey: "ref-tsp" },
+        { unit: "1 Tbsp", value: "15 mL", ml: 6, refKey: "ref-tbsp" },
+        { unit: "1 oz", value: "30 mL", ml: 10, refKey: "ref-oz" }
+    ];
+
+    let currentItem = null;
+    let currentLane = 1; // 0: left, 1: center, 2: right
+    let ballY = 0;
+    let ballSpeed = 1.2;
+    let gameInterval = null;
+    let missedItemsList = [];
+    let persistentReviewData = JSON.parse(localStorage.getItem("metric_treats_missed")) || {};
+
+    const ballElem = document.getElementById("ball");
+    const containerElem = document.getElementById("game-container");
+    const scoreElem = document.getElementById("score");
+    const roundElem = document.getElementById("round");
+    const livesElem = document.getElementById("lives");
+    const phaseBanner = document.getElementById("phase-banner");
+    const syringeFluid = document.getElementById("syringe-fluid");
+    const syringeCaption = document.getElementById("syringe-caption");
+
+    function returnToMenu() {
+        stopGame();
+        isPaused = false;
+        document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+        document.getElementById("start-screen").classList.remove("hidden");
+        ballElem.classList.add("hidden");
+        phaseBanner.textContent = "Ready";
+    }
+
+    function togglePauseGame() {
+        if (!gameActive && !isPaused) return;
+        if (!isPaused) {
+            // Pause
+            stopGame();
+            isPaused = true;
+            document.getElementById("pause-screen").classList.remove("hidden");
+            phaseBanner.textContent = "Paused";
+        } else {
+            resumeGame();
+        }
+    }
+
+    function resumeGame() {
+        if (!isPaused) return;
+        isPaused = false;
+        document.getElementById("pause-screen").classList.add("hidden");
+        gameActive = true;
+        phaseBanner.textContent = `Round ${round}: Match ${currentItem.unit}!`;
+        gameInterval = setInterval(gameLoop, 20);
+    }
+
+    function startPlayGame() {
+        gameMode = 'normal';
+        isPaused = false;
+        document.getElementById("lives-label").style.display = "block";
+        initGame();
+    }
+
+    function startHintGame() {
+        gameMode = 'hint';
+        isPaused = false;
+        document.getElementById("lives-label").style.display = "block";
+        initGame();
+    }
+
+    function startQuizMode() {
+        gameMode = 'quiz';
+        isPaused = false;
+        document.getElementById("lives-label").style.display = "block";
+        initGame();
+    }
+
+    function startTutorial() {
+        gameMode = 'tutorial';
+        isPaused = false;
+        document.getElementById("lives-label").style.display = "none";
+        initGame();
+    }
+
+    function restartCurrentMode() {
+        isPaused = false;
+        initGame();
+    }
+
+    function initGame() {
+        stopGame();
+        isPaused = false;
+        document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+        score = 0;
+        round = 1;
+        lives = 3;
+        missedItemsList = [];
+        scoreElem.textContent = score;
+        roundElem.textContent = round;
+        livesElem.textContent = lives;
+        gameActive = true;
+        ballElem.classList.remove("hidden");
+
+        spawnNewItem();
+        gameInterval = setInterval(gameLoop, 20);
+    }
+
+    function stopGame() {
+        gameActive = false;
+        if (gameInterval) clearInterval(gameInterval);
+        gameInterval = null;
+    }
+
+    function spawnNewItem() {
+        currentItem = conversions[Math.floor(Math.random() * conversions.length)];
+        ballElem.textContent = currentItem.unit;
+        
+        const colors = ["#ff6b6b", "#feca57", "#48dbfb", "#ff9ff3", "#00d2d3"];
+        ballElem.style.background = colors[Math.floor(Math.random() * colors.length)];
+
+        ballY = 0;
+        currentLane = Math.floor(Math.random() * 3);
+        updateBallPosition();
+
+        let options = [currentItem.value];
+        while (options.length < 3) {
+            let randOpt = conversions[Math.floor(Math.random() * conversions.length)].value;
+            if (!options.includes(randOpt)) options.push(randOpt);
+        }
+        options.sort(() => Math.random() - 0.5);
+
+        for (let i = 0; i < 3; i++) {
+            let b = document.getElementById(`bucket-${i}`);
+            b.textContent = options[i];
+            b.dataset.val = options[i];
+            let existingHint = b.querySelector(".hint-badge");
+            if (existingHint) existingHint.remove();
+
+            if ((gameMode === 'hint' || gameMode === 'tutorial') && options[i] === currentItem.value) {
+                let badge = document.createElement("div");
+                badge.className = "hint-badge";
+                badge.textContent = gameMode === 'tutorial' ? "Correct!" : "Drop Here!";
+                b.appendChild(badge);
+            }
+        }
+
+        document.querySelectorAll(".abbrev-item").forEach(item => item.classList.remove("active-ref"));
+        let refElem = document.getElementById(currentItem.refKey);
+        if (refElem) refElem.classList.add("active-ref");
+
+        speakFallingVoice(currentItem.unit);
+        phaseBanner.textContent = `Round ${round}: Match ${currentItem.unit}!`;
+    }
+
+    function updateBallPosition() {
+        let laneWidth = containerElem.clientWidth / 3;
+        let leftPos = currentLane * laneWidth + (laneWidth - 60) / 2;
+        ballElem.style.left = leftPos + "px";
+        ballElem.style.top = ballY + "px";
+    }
+
+    function moveBallLane(dir) {
+        if (!gameActive || isPaused) return;
+        currentLane = Math.max(0, Math.min(2, currentLane + dir));
+        updateBallPosition();
+    }
+
+    function dropBallNow() {
+        if (!gameActive || isPaused) return;
+        if (gameMode === 'tutorial') {
+            for (let i = 0; i < 3; i++) {
+                let b = document.getElementById(`bucket-${i}`);
+                if (b.dataset.val === currentItem.value) {
+                    currentLane = i;
+                    break;
+                }
+            }
+            updateBallPosition();
+        }
+        ballY = containerElem.clientHeight - 130;
+        checkBucketCollision();
+    }
+
+    function gameLoop() {
+        if (!gameActive || isPaused) return;
+        ballSpeed = 1.0 + (round * 0.15);
+        ballY += ballSpeed;
+
+        let maxDrop = containerElem.clientHeight - 130;
+        if (ballY >= maxDrop) {
+            ballY = maxDrop;
+            checkBucketCollision();
+            return;
+        }
+        updateBallPosition();
+        updateBackground();
+    }
+
+    function checkBucketCollision() {
+        stopGame();
+        let laneWidth = containerElem.clientWidth / 3;
+        let bucketElem = document.getElementById(`bucket-${currentLane}`);
+        let selectedVal = bucketElem.dataset.val;
+
+        if (gameMode === 'tutorial') {
+            selectedVal = currentItem.value;
+            bucketElem = document.querySelector(`[data-val="${currentItem.value}"]`);
+        }
+
+        if (selectedVal === currentItem.value) {
+            bucketElem.classList.add("highlight");
+            score += 10;
+            scoreElem.textContent = score;
+            
+            let syringeHeightPercent = (currentItem.ml / 10) * 100;
+            syringeFluid.style.height = syringeHeightPercent + "%";
+            syringeCaption.textContent = `${currentItem.unit} = ${currentItem.value} (${currentItem.ml} mL)`;
+
+            speakCorrectVoice(currentItem.unit, currentItem.value, () => {
+                if (isPaused) return; // Don't restart loop if paused during speech
+                bucketElem.classList.remove("highlight");
+                round++;
+                roundElem.textContent = round;
+                if (score > highscore) {
+                    highscore = score;
+                    localStorage.setItem("metric_treats_highscore", highscore);
+                    document.getElementById("highscore").textContent = highscore;
+                }
+                gameActive = true;
+                spawnNewItem();
+                gameInterval = setInterval(gameLoop, 20);
+            });
+
+        } else {
+            bucketElem.classList.add("wrong-highlight");
+            lives--;
+            livesElem.textContent = lives;
+
+            missedItemsList.push({ unit: currentItem.unit, correct: currentItem.value, chosen: selectedVal });
+            persistentReviewData[currentItem.unit] = (persistentReviewData[currentItem.unit] || 0) + 1;
+            localStorage.setItem("metric_treats_missed", JSON.stringify(persistentReviewData));
+
+            speakFallingVoice("Incorrect");
+
+            setTimeout(() => {
+                if (isPaused) return;
+                bucketElem.classList.remove("wrong-highlight");
+                if (lives <= 0) {
+                    endGame();
+                } else {
+                    gameActive = true;
+                    spawnNewItem();
+                    gameInterval = setInterval(gameLoop, 20);
+                }
+            }, 1000);
+        }
+    }
+
+    function endGame() {
+        stopGame();
+        isPaused = false;
+        ballElem.classList.add("hidden");
+        document.getElementById("final-score").textContent = score;
+        
+        let reviewContainer = document.getElementById("review-container");
+        let reviewList = document.getElementById("review-list");
+        reviewList.innerHTML = "";
+
+        if (missedItemsList.length > 0) {
+            reviewContainer.classList.remove("hidden");
+            missedItemsList.forEach(m => {
+                let div = document.createElement("div");
+                div.className = "review-item";
+                div.innerHTML = `<span>${m.unit}</span> was matched with ${m.chosen}. Correct: <strong>${m.correct}</strong>`;
+                reviewList.appendChild(div);
+            });
+        } else {
+            reviewContainer.classList.add("hidden");
+        }
+
+        document.getElementById("gameover-screen").classList.remove("hidden");
+    }
+
+    function openReviewSection() {
+        document.getElementById("start-screen").classList.add("hidden");
+        let revScreen = document.getElementById("review-section-screen");
+        revScreen.classList.remove("hidden");
+
+        let listContainer = document.getElementById("persistent-review-list");
+        listContainer.innerHTML = "";
+
+        let keys = Object.keys(persistentReviewData);
+        if (keys.length === 0) {
+            listContainer.innerHTML = '<p style="color: #aaa; text-align: center;">No missed conversions recorded yet. Play a game session!</p>';
+        } else {
+            keys.forEach(k => {
+                let div = document.createElement("div");
+                div.className = "review-item";
+                div.innerHTML = `Conversion <strong>${k}</strong> was missed <span>${persistentReviewData[k]}</span> time(s).`;
+                listContainer.appendChild(div);
+            });
+        }
+    }
+
+    function clearReviewHistory() {
+        localStorage.removeItem("metric_treats_missed");
+        persistentReviewData = {};
+        openReviewSection();
+    }
+
+    window.addEventListener("keydown", (e) => {
+        if (!gameActive || isPaused) return;
+        if (e.key === "ArrowLeft" || e.key === "a") moveBallLane(-1);
+        if (e.key === "ArrowRight" || e.key === "d") moveBallLane(1);
+        if (e.key === "ArrowDown" || e.key === " " || e.key === "s") dropBallNow();
+        if (e.key === "p" || e.key === "P") togglePauseGame();
+    });
+
+    let isDragging = false;
+    ballElem.addEventListener("mousedown", () => { isDragging = true; });
+    window.addEventListener("mouseup", () => { isDragging = false; });
+    window.addEventListener("mousemove", (e) => {
+        if (!isDragging || !gameActive || isPaused || gameMode === 'tutorial') return;
+        let rect = containerElem.getBoundingClientRect();
+        let relX = e.clientX - rect.left;
+        let laneWidth = containerElem.clientWidth / 3;
+        if (relX < laneWidth) currentLane = 0;
+        else if (relX < laneWidth * 2) currentLane = 1;
+        else currentLane = 2;
+        updateBallPosition();
+    });
+
+    setInterval(() => {
+        if (!gameActive) {
+            updateBackground();
+        }
+    }, 30);
+    </script>
+</body></html>
